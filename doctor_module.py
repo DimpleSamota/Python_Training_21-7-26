@@ -1,161 +1,190 @@
-import logging
-import validation_module
+from database_connection import (
+    get_database_connection
+)
+
+from logger_config import (
+    application_logger,
+    exception_logger
+)
 
 
-# ---------------- Add Doctor ---------------- #
+def add_doctor():
 
-def add_doctor(doctors):
+    connection = None
+    cursor = None
 
     try:
 
-        doctor_id = input("Enter Doctor ID: ")
+        doctor_id = input(
+            "Enter Doctor ID: "
+        ).strip()
+
+        doctor_name = input(
+            "Enter Doctor Name: "
+        ).strip()
+
+        specialization = input(
+            "Enter Specialization: "
+        ).strip()
+
+        contact_number = input(
+            "Enter Contact Number: "
+        ).strip()
+
+        consultation_fee = float(
+            input(
+                "Enter Consultation Fee: "
+            )
+        )
+
+        connection = get_database_connection()
+
+        if connection is None:
+            return
+
+        cursor = connection.cursor()
+
+        check_query = """
+        SELECT doctor_id
+        FROM doctors
+        WHERE doctor_id = %s
+        """
+
+        cursor.execute(
+            check_query,
+            (doctor_id,)
+        )
+
+        if cursor.fetchone() is not None:
+
+            print(
+                "Doctor already exists."
+            )
+
+            return
+
+        insert_query = """
+        INSERT INTO doctors
+        (
+            doctor_id,
+            doctor_name,
+            specialization,
+            contact_number,
+            consultation_fee
+        )
+        VALUES (%s, %s, %s, %s, %s)
+        """
+
+        cursor.execute(
+            insert_query,
+            (
+                doctor_id,
+                doctor_name,
+                specialization,
+                contact_number,
+                consultation_fee
+            )
+        )
+
+        connection.commit()
+
+        print(
+            "Doctor added successfully."
+        )
+
+        application_logger.info(
+            "Doctor %s added successfully.",
+            doctor_id
+        )
+
+    except ValueError as error:
+
+        print(
+            "Invalid fee."
+        )
+
+        exception_logger.exception(
+            "Invalid doctor input: %s",
+            error
+        )
+
+    except Exception as error:
+
+        print(
+            "Error while adding doctor:",
+            error
+        )
+
+        exception_logger.exception(
+            "Doctor addition error: %s",
+            error
+        )
+
+    finally:
+
+        if cursor is not None:
+            cursor.close()
+
+        if connection is not None:
+            connection.close()
+
+
+def view_all_doctors():
+
+    connection = None
+    cursor = None
+
+    try:
+
+        connection = get_database_connection()
+
+        if connection is None:
+            return
+
+        cursor = connection.cursor(
+            dictionary=True
+        )
+
+        cursor.execute(
+            "SELECT * FROM doctors"
+        )
+
+        doctors = cursor.fetchall()
+
+        if len(doctors) == 0:
+
+            print(
+                "No doctors found."
+            )
+
+            return
 
         for doctor in doctors:
 
-            if doctor["doctor_id"] == doctor_id:
+            print("\n" + "-" * 50)
 
-                print("Doctor ID already exists.")
+            for key, value in doctor.items():
 
-                logging.warning(f"Duplicate Doctor ID {doctor_id}")
+                print(
+                    f"{key}: {value}"
+                )
 
-                return
+    except Exception as error:
 
-        doctor_name = input("Enter Doctor Name: ")
-
-        if not validation_module.validate_name(doctor_name):
-
-            print("Invalid Doctor Name")
-            return
-
-        department = input("Enter Department: ")
-
-        consultation_fee = float(
-            input("Enter Consultation Fee: ")
+        print(
+            "Error while viewing doctors:",
+            error
         )
 
-        if not validation_module.validate_amount(consultation_fee):
-
-            print("Invalid Consultation Fee")
-            return
-
-        availability_status = input(
-            "Enter Availability (Available/Unavailable/On Leave): "
+        exception_logger.exception(
+            "Doctor view error: %s",
+            error
         )
 
-        if not validation_module.validate_status(
-                availability_status,
-                ["Available", "Unavailable", "On Leave"]):
+    finally:
 
-            print("Invalid Status")
-            return
+        if cursor is not None:
+            cursor.close()
 
-        doctor = {
-
-            "doctor_id": doctor_id,
-            "doctor_name": doctor_name,
-            "department": department,
-            "consultation_fee": consultation_fee,
-            "availability_status": availability_status
-
-        }
-
-        doctors.append(doctor)
-
-        print("Doctor Added Successfully.")
-
-        logging.info(
-            f"Doctor {doctor_id} added successfully."
-        )
-
-    except ValueError:
-
-        print("Invalid Input")
-
-        logging.error(
-            "Invalid input while adding doctor."
-        )
-
-    except Exception as e:
-
-        print(e)
-
-        logging.exception(
-            "Unexpected Error"
-        )
-
-
-# ---------------- View All Doctors ---------------- #
-
-def view_all_doctors(doctors):
-
-    if len(doctors) == 0:
-
-        print("No Doctor Records Found.")
-
-        return
-
-    print("\n========== ALL DOCTORS ==========")
-
-    for doctor in doctors:
-
-        print(f"Doctor ID           : {doctor['doctor_id']}")
-        print(f"Doctor Name         : {doctor['doctor_name']}")
-        print(f"Department          : {doctor['department']}")
-        print(f"Consultation Fee    : {doctor['consultation_fee']}")
-        print(f"Availability Status : {doctor['availability_status']}")
-        print("----------------------------------------")
-
-
-# ---------------- Search Doctor ---------------- #
-
-def search_doctor(doctors):
-
-    if len(doctors) == 0:
-
-        print("No Doctor Records Found.")
-
-        return
-
-    print("\nSearch Doctor By")
-    print("1. Doctor ID")
-    print("2. Doctor Name")
-    print("3. Department")
-    print("4. Availability Status")
-
-    choice = int(input("Enter Choice: "))
-
-    value = input("Enter Search Value: ").lower()
-
-    found = False
-
-    for doctor in doctors:
-
-        if choice == 1 and doctor["doctor_id"].lower() == value:
-
-            print(doctor)
-
-            found = True
-
-        elif choice == 2 and doctor["doctor_name"].lower() == value:
-
-            print(doctor)
-
-            found = True
-
-        elif choice == 3 and doctor["department"].lower() == value:
-
-            print(doctor)
-
-            found = True
-
-        elif choice == 4 and doctor["availability_status"].lower() == value:
-
-            print(doctor)
-
-            found = True
-
-    if not found:
-
-        print("Doctor Not Found.")
-
-        logging.warning("Doctor Search Failed")
+        if connection is not None:
+            connection.close()

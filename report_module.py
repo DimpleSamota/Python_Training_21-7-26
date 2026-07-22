@@ -1,64 +1,97 @@
-import logging
+from database_connection import (
+    get_database_connection
+)
+
+from logger_config import (
+    application_logger,
+    exception_logger
+)
 
 
-# ---------------- Healthcare Reports ---------------- #
+def generate_healthcare_reports():
 
-def generate_healthcare_reports(
-        patients,
-        doctors,
-        appointments,
-        bills
-):
+    connection = None
+    cursor = None
 
-    print("\n========== HEALTHCARE REPORT ==========")
+    try:
 
-    print(f"Total Patients           : {len(patients)}")
-    print(f"Total Doctors            : {len(doctors)}")
-    print(f"Total Appointments       : {len(appointments)}")
-    print(f"Total Bills Generated    : {len(bills)}")
+        connection = get_database_connection()
 
-    completed = 0
-    scheduled = 0
-    cancelled = 0
+        if connection is None:
+            return
 
-    for appointment in appointments:
+        cursor = connection.cursor()
 
-        if appointment["status"] == "Completed":
+        cursor.execute(
+            "SELECT COUNT(*) FROM patients"
+        )
 
-            completed += 1
+        total_patients = cursor.fetchone()[0]
 
-        elif appointment["status"] == "Scheduled":
+        cursor.execute(
+            "SELECT COUNT(*) FROM doctors"
+        )
 
-            scheduled += 1
+        total_doctors = cursor.fetchone()[0]
 
-        elif appointment["status"] == "Cancelled":
+        cursor.execute(
+            "SELECT COUNT(*) FROM appointments"
+        )
 
-            cancelled += 1
+        total_appointments = cursor.fetchone()[0]
 
-    print(f"Completed Appointments   : {completed}")
-    print(f"Scheduled Appointments   : {scheduled}")
-    print(f"Cancelled Appointments   : {cancelled}")
+        cursor.execute(
+            "SELECT COUNT(*) FROM bills"
+        )
 
-    revenue = 0
-    paid = 0
-    unpaid = 0
+        total_bills = cursor.fetchone()[0]
 
-    for bill in bills:
+        print("\n" + "=" * 50)
 
-        revenue += bill["total_bill"]
+        print(
+            "HEALTHCARE MANAGEMENT REPORT"
+        )
 
-        if bill["payment_status"].lower() == "paid":
+        print("=" * 50)
 
-            paid += 1
+        print(
+            f"Total Patients: {total_patients}"
+        )
 
-        else:
+        print(
+            f"Total Doctors: {total_doctors}"
+        )
 
-            unpaid += 1
+        print(
+            f"Total Appointments: {total_appointments}"
+        )
 
-    print(f"Total Revenue            : {revenue}")
-    print(f"Paid Bills               : {paid}")
-    print(f"Unpaid Bills             : {unpaid}")
+        print(
+            f"Total Bills: {total_bills}"
+        )
 
-    print("========================================")
+        print("=" * 50)
 
-    logging.info("Healthcare Report Generated Successfully.")
+        application_logger.info(
+            "Healthcare report generated successfully."
+        )
+
+    except Exception as error:
+
+        print(
+            "Error while generating report:",
+            error
+        )
+
+        exception_logger.exception(
+            "Report generation error: %s",
+            error
+        )
+
+    finally:
+
+        if cursor is not None:
+            cursor.close()
+
+        if connection is not None:
+            connection.close()

@@ -47,98 +47,59 @@ while True:
 
         if choice == 1:
 
-            patient_module.register_patient(
-                patients
-            )
+            patient_module.register_patient()
 
         elif choice == 2:
 
-            patient_module.view_all_patients(
-                patients
-            )
+            patient_module.view_all_patients()
 
         elif choice == 3:
 
-            patient_module.search_patient(
-                patients
-            )
+            patient_module.search_patient()
 
         elif choice == 4:
 
-            patient_module.update_patient(
-                patients
-            )
+            patient_module.update_patient()
 
         elif choice == 5:
 
-            patient_module.delete_patient(
-                patients,
-                appointments
-            )
+            patient_module.delete_patient()
 
         elif choice == 6:
 
-            doctor_module.add_doctor(
-                doctors
-            )
+            doctor_module.add_doctor()
 
         elif choice == 7:
 
-            doctor_module.view_all_doctors(
-                doctors
-            )
+            doctor_module.view_all_doctors()
 
         elif choice == 8:
 
-            appointment_module.book_appointment(
-                appointments,
-                patients,
-                doctors
-            )
+            appointment_module.book_appointment()
 
         elif choice == 9:
 
-            appointment_module.view_all_appointments(
-                appointments,
-                patients,
-                doctors
-            )
+            appointment_module.view_all_appointments()
 
         elif choice == 10:
 
-            appointment_module.cancel_appointment(
-                appointments
-            )
+            appointment_module.cancel_appointment()
 
         elif choice == 11:
 
-            appointment_module.complete_appointment(
-                appointments
-            )
+            appointment_module.complete_appointment()
 
         elif choice == 12:
 
-            billing_module.generate_bill(
-                bills,
-                appointments,
-                patients
-            )
+            billing_module.generate_bill()
 
         elif choice == 13:
 
-            billing_module.view_all_bills(
-                bills,
-                patients
-            )
+            billing_module.view_all_bills()
 
         elif choice == 14:
 
-            report_module.generate_healthcare_reports(
-                patients,
-                doctors,
-                appointments,
-                bills
-            )
+            report_module.generate_healthcare_reports()
 
         elif choice == 15:
 

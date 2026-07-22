@@ -1,217 +1,289 @@
-import logging
-import validation_module
+from database_connection import (
+    get_database_connection
+)
+
+from logger_config import (
+    application_logger,
+    exception_logger
+)
 
 
-# ---------------- Book Appointment ---------------- #
+def book_appointment():
 
-def book_appointment(appointments, patients, doctors):
+    connection = None
+    cursor = None
 
     try:
 
-        appointment_id = input("Enter Appointment ID: ")
+        appointment_id = input(
+            "Enter Appointment ID: "
+        ).strip()
 
-        for appointment in appointments:
+        patient_id = input(
+            "Enter Patient ID: "
+        ).strip()
 
-            if appointment["appointment_id"] == appointment_id:
+        doctor_id = input(
+            "Enter Doctor ID: "
+        ).strip()
 
-                print("Appointment ID already exists.")
-                logging.warning("Duplicate Appointment ID")
-                return
+        appointment_date = input(
+            "Enter Appointment Date: "
+        ).strip()
 
-        patient_id = input("Enter Patient ID: ")
+        appointment_time = input(
+            "Enter Appointment Time: "
+        ).strip()
 
-        patient_name = ""
+        connection = get_database_connection()
 
-        for patient in patients:
-
-            if patient["patient_id"] == patient_id:
-
-                patient_name = patient["name"]
-                break
-
-        if patient_name == "":
-
-            print("Patient ID does not exist.")
+        if connection is None:
             return
 
-        doctor_id = input("Enter Doctor ID: ")
+        cursor = connection.cursor()
 
-        doctor_name = ""
-        department = ""
+        patient_query = """
+        SELECT patient_id
+        FROM patients
+        WHERE patient_id = %s
+        """
 
-        for doctor in doctors:
+        cursor.execute(
+            patient_query,
+            (patient_id,)
+        )
 
-            if doctor["doctor_id"] == doctor_id:
+        if cursor.fetchone() is None:
 
-                if doctor["availability_status"].lower() != "available":
-
-                    print("Doctor is unavailable.")
-                    return
-
-                doctor_name = doctor["doctor_name"]
-                department = doctor["department"]
-
-                break
-
-        if doctor_name == "":
-
-            print("Doctor ID does not exist.")
-            return
-
-        appointment_date = input("Enter Appointment Date (DD-MM-YYYY): ")
-
-        if not validation_module.validate_date(appointment_date):
-
-            print("Invalid Date")
-            return
-
-        appointment_time = input("Enter Appointment Time (HH:MM AM/PM): ")
-
-        if not validation_module.validate_time(appointment_time):
-
-            print("Invalid Time")
-            return
-
-        for appointment in appointments:
-
-            if appointment["doctor_id"] == doctor_id and \
-               appointment["appointment_date"] == appointment_date and \
-               appointment["appointment_time"] == appointment_time:
-
-                print("Appointment Slot Already Booked.")
-                return
-
-        appointment = {
-
-            "appointment_id": appointment_id,
-            "patient_id": patient_id,
-            "patient_name": patient_name,
-            "doctor_id": doctor_id,
-            "doctor_name": doctor_name,
-            "department": department,
-            "appointment_date": appointment_date,
-            "appointment_time": appointment_time,
-            "status": "Scheduled"
-
-        }
-
-        appointments.append(appointment)
-
-        print("Appointment Booked Successfully.")
-
-        logging.info(f"Appointment {appointment_id} Booked Successfully.")
-
-    except ValueError:
-
-        print("Invalid Input")
-
-        logging.error("Invalid Appointment Input")
-
-    except Exception as e:
-
-        print(e)
-
-        logging.exception("Unexpected Error")
-
-
-# ---------------- View All Appointments ---------------- #
-
-def view_all_appointments(appointments, patients, doctors):
-
-    if len(appointments) == 0:
-
-        print("No Appointment Records Found.")
-        return
-
-    print("\n========== ALL APPOINTMENTS ==========")
-
-    for appointment in appointments:
-
-        print(f"Appointment ID : {appointment['appointment_id']}")
-        print(f"Patient ID     : {appointment['patient_id']}")
-        print(f"Patient Name   : {appointment['patient_name']}")
-        print(f"Doctor ID      : {appointment['doctor_id']}")
-        print(f"Doctor Name    : {appointment['doctor_name']}")
-        print(f"Department     : {appointment['department']}")
-        print(f"Date           : {appointment['appointment_date']}")
-        print(f"Time           : {appointment['appointment_time']}")
-        print(f"Status         : {appointment['status']}")
-        print("-----------------------------------------")
-# ---------------- Cancel Appointment ---------------- #
-
-def cancel_appointment(appointments):
-
-    if len(appointments) == 0:
-
-        print("No Appointment Records Found.")
-        return
-
-    appointment_id = input("Enter Appointment ID: ")
-
-    for appointment in appointments:
-
-        if appointment["appointment_id"] == appointment_id:
-
-            if appointment["status"] == "Completed":
-
-                print("Completed Appointment Cannot Be Cancelled.")
-                return
-
-            if appointment["status"] == "Cancelled":
-
-                print("Appointment Already Cancelled.")
-                return
-
-            appointment["status"] = "Cancelled"
-
-            print("Appointment Cancelled Successfully.")
-
-            logging.info(
-                f"Appointment {appointment_id} Cancelled Successfully."
+            print(
+                "Patient does not exist."
             )
 
             return
 
-    print("Appointment ID Not Found.")
+        doctor_query = """
+        SELECT doctor_id
+        FROM doctors
+        WHERE doctor_id = %s
+        """
 
-    logging.warning("Appointment Not Found.")
+        cursor.execute(
+            doctor_query,
+            (doctor_id,)
+        )
 
+        if cursor.fetchone() is None:
 
-# ---------------- Complete Appointment ---------------- #
-
-def complete_appointment(appointments):
-
-    if len(appointments) == 0:
-
-        print("No Appointment Records Found.")
-        return
-
-    appointment_id = input("Enter Appointment ID: ")
-
-    for appointment in appointments:
-
-        if appointment["appointment_id"] == appointment_id:
-
-            if appointment["status"] == "Cancelled":
-
-                print("Cancelled Appointment Cannot Be Completed.")
-                return
-
-            if appointment["status"] == "Completed":
-
-                print("Appointment Already Completed.")
-                return
-
-            appointment["status"] = "Completed"
-
-            print("Appointment Completed Successfully.")
-
-            logging.info(
-                f"Appointment {appointment_id} Completed Successfully."
+            print(
+                "Doctor does not exist."
             )
 
             return
 
-    print("Appointment ID Not Found.")
+        insert_query = """
+        INSERT INTO appointments
+        (
+            appointment_id,
+            patient_id,
+            doctor_id,
+            appointment_date,
+            appointment_time,
+            status
+        )
+        VALUES (%s, %s, %s, %s, %s, %s)
+        """
 
-    logging.warning("Appointment Not Found.")
+        cursor.execute(
+            insert_query,
+            (
+                appointment_id,
+                patient_id,
+                doctor_id,
+                appointment_date,
+                appointment_time,
+                "Scheduled"
+            )
+        )
+
+        connection.commit()
+
+        print(
+            "Appointment booked successfully."
+        )
+
+    except Exception as error:
+
+        print(
+            "Error while booking appointment:",
+            error
+        )
+
+        exception_logger.exception(
+            "Appointment booking error: %s",
+            error
+        )
+
+    finally:
+
+        if cursor is not None:
+            cursor.close()
+
+        if connection is not None:
+            connection.close()
+
+
+def view_all_appointments():
+
+    connection = None
+    cursor = None
+
+    try:
+
+        connection = get_database_connection()
+
+        if connection is None:
+            return
+
+        cursor = connection.cursor(
+            dictionary=True
+        )
+
+        query = """
+        SELECT
+            a.appointment_id,
+            p.name AS patient_name,
+            d.doctor_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.status
+        FROM appointments a
+        JOIN patients p
+            ON a.patient_id = p.patient_id
+        JOIN doctors d
+            ON a.doctor_id = d.doctor_id
+        """
+
+        cursor.execute(query)
+
+        appointments = cursor.fetchall()
+
+        if len(appointments) == 0:
+
+            print(
+                "No appointments found."
+            )
+
+            return
+
+        for appointment in appointments:
+
+            print("\n" + "-" * 50)
+
+            for key, value in appointment.items():
+
+                print(
+                    f"{key}: {value}"
+                )
+
+    except Exception as error:
+
+        print(
+            "Error while viewing appointments:",
+            error
+        )
+
+        exception_logger.exception(
+            "Appointment view error: %s",
+            error
+        )
+
+    finally:
+
+        if cursor is not None:
+            cursor.close()
+
+        if connection is not None:
+            connection.close()
+
+
+def cancel_appointment():
+
+    update_appointment_status(
+        "Cancelled"
+    )
+
+
+def complete_appointment():
+
+    update_appointment_status(
+        "Completed"
+    )
+
+
+def update_appointment_status(
+    status
+):
+
+    connection = None
+    cursor = None
+
+    try:
+
+        appointment_id = input(
+            "Enter Appointment ID: "
+        ).strip()
+
+        connection = get_database_connection()
+
+        if connection is None:
+            return
+
+        cursor = connection.cursor()
+
+        query = """
+        UPDATE appointments
+        SET status = %s
+        WHERE appointment_id = %s
+        """
+
+        cursor.execute(
+            query,
+            (
+                status,
+                appointment_id
+            )
+        )
+
+        connection.commit()
+
+        if cursor.rowcount == 0:
+
+            print(
+                "Appointment not found."
+            )
+
+        else:
+
+            print(
+                f"Appointment {status.lower()} successfully."
+            )
+
+    except Exception as error:
+
+        print(
+            "Error while updating appointment:",
+            error
+        )
+
+        exception_logger.exception(
+            "Appointment status error: %s",
+            error
+        )
+
+    finally:
+
+        if cursor is not None:
+            cursor.close()
+
+        if connection is not None:
+            connection.close()

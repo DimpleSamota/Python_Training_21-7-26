@@ -2,3 +2,36 @@
 2026-07-22 07:38:40,900 - INFO - Menu Choice Selected : 1
 2026-07-22 07:39:48,547 - INFO - Menu Choice Selected : 8
 2026-07-22 07:39:57,422 - INFO - Menu Choice Selected : 1
+2026-07-22 19:59:44,771 - INFO - Menu Choice Selected : 1
+2026-07-22 19:59:44,773 - ERROR - Unexpected Error
+Traceback (most recent call last):
+  File "c:\Users\admin\OneDrive\Documents\Desktop\Manav Rachna\Python Programming Day 3\main.py", line 50, in <module>
+    patient_module.register_patient(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        patients
+        ^^^^^^^^
+    )
+    ^
+TypeError: register_patient() takes 0 positional arguments but 1 was given
+2026-07-22 19:59:52,593 - INFO - Menu Choice Selected : 2
+2026-07-22 19:59:52,593 - ERROR - Unexpected Error
+Traceback (most recent call last):
+  File "c:\Users\admin\OneDrive\Documents\Desktop\Manav Rachna\Python Programming Day 3\main.py", line 56, in <module>
+    patient_module.view_all_patients(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        patients
+        ^^^^^^^^
+    )
+    ^
+TypeError: view_all_patients() takes 0 positional arguments but 1 was given
+2026-07-22 19:59:58,380 - INFO - Menu Choice Selected : 1
+2026-07-22 19:59:58,381 - ERROR - Unexpected Error
+Traceback (most recent call last):
+  File "c:\Users\admin\OneDrive\Documents\Desktop\Manav Rachna\Python Programming Day 3\main.py", line 50, in <module>
+    patient_module.register_patient(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        patients
+        ^^^^^^^^
+    )
+    ^
+TypeError: register_patient() takes 0 positional arguments but 1 was given
